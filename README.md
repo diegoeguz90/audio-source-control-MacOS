@@ -60,3 +60,6 @@ CODESIGN_IDENTITY="NombreDelCertificado" ./scripts/build_app.sh release
 ## Permiso de Grabación de Audio del Sistema
 Al controlar o re-enrutar una app por primera vez, macOS solicitará permiso de **Grabación de audio del sistema**. Si necesitas activarlo manualmente:
 **Ajustes del Sistema > Privacidad y seguridad > Grabación de pantalla y audio del sistema > Solo grabación de audio del sistema**.
+
+## Licencia
+Distribuido bajo la licencia [MIT](LICENSE).

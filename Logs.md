@@ -8,6 +8,7 @@
 - **Target `install` en `Makefile`** para empaquetar, firmar ad-hoc e instalar en `/Applications/AudioSourceControl.app`.
 - **Enrutamiento de salida por aplicación**: descubrimiento de dispositivos con canales de salida (`kAudioHardwarePropertyDevices` + `kAudioDevicePropertyStreamConfiguration`), selector `Salida:` por app en `MenuBarView` y persistencia de `outputDeviceUID` en `VolumeStore`.
 - **Documentación del repositorio**: `Agents.md`, `Logs.md`, `Skills/`, `Artefactos/`, `README.md` y `.gitignore`.
+- **Licencia abierta**: `LICENSE` (MIT License).
 
 ### Mejorado
 - **Interfaz adaptativa (`MenuBarView.swift`)**: ancho ampliado a `400 pt`, altura adaptativa con `.fixedSize(horizontal: false, vertical: true)` para `<= 6` apps y `ScrollView` de `440 pt` para `> 6`, controles `.controlSize(.regular)` y botones de `28×28 pt`.
