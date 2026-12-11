@@ -119,6 +119,7 @@ struct MenuBarView: View {
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 20)
@@ -127,7 +128,7 @@ struct MenuBarView: View {
 
     @ViewBuilder
     private var appListView: some View {
-        if audioMonitor.apps.count <= 6 {
+        if audioMonitor.apps.count <= 4 {
             appRowsStack
                 .padding(.vertical, 8)
         } else {
@@ -291,15 +292,10 @@ private struct AppAudioRow: View {
 
             if !outputDevices.isEmpty {
                 HStack(spacing: 6) {
-                    Image(systemName: "speaker.badge.exclamationmark")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .hidden()
-                        .overlay {
-                            Image(systemName: preference.outputDeviceUID == nil ? "hifispeaker" : "arrow.triangle.branch")
-                                .font(.caption2)
-                                .foregroundStyle(preference.outputDeviceUID == nil ? Color.secondary : Color.accentColor)
-                        }
+                    Image(systemName: preference.outputDeviceUID == nil ? "hifispeaker" : "arrow.triangle.branch")
+                        .font(.caption2)
+                        .foregroundStyle(preference.outputDeviceUID == nil ? Color.secondary : Color.accentColor)
+                        .frame(width: 16, alignment: .center)
 
                     Text("Salida:")
                         .font(.caption)

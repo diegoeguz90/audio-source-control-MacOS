@@ -1,6 +1,6 @@
 # AudioSourceControl
 
-Aplicación nativa, minimalista y gratuita para macOS (**14.4+**, Apple Silicon & Intel) escrita en Swift y SwiftUI que vive exclusivamente en la barra de menú (`MenuBarExtra`) y permite controlar el **volumen**, **silenciar** y **enrutar la salida de audio** de cada aplicación de forma independiente mediante **Core Audio Process Taps**, sin drivers virtuales ni dependencias de terceros.
+Aplicación nativa, minimalista y gratuita para macOS (**14.4+**, Apple Silicon & Intel) escrita en Swift, AppKit (`NSStatusItem` + `NSPopover`) y SwiftUI que vive exclusivamente en la barra de menú y permite controlar el **volumen**, **silenciar** y **enrutar la salida de audio** de cada aplicación de forma independiente mediante **Core Audio Process Taps**, sin drivers virtuales ni dependencias de terceros.
 
 ## Características
 - **Control por aplicación**: Slider de volumen (0%–100% con curva perceptual y boost opcional hasta 150%) y botón de Mute independiente.

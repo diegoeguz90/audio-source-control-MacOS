@@ -20,7 +20,7 @@ Este documento define las reglas, convenciones y restricciones obligatorias para
   - `applicationWillTerminate` y el cierre de procesos (`NSWorkspace.didTerminateApplicationNotification` / salida de audio detenida) deben liberar los taps inmediatamente para no dejar ninguna app muda.
 
 ## 3. UI y Persistencia
-- Mantener la app exclusivamente en la barra de menú (`LSUIElement = true`, `MenuBarExtra` con `.menuBarExtraStyle(.window)`).
+- Mantener la app exclusivamente en la barra de menú (`LSUIElement = true`, `NSStatusItem` + `NSPopover` con `NSHostingController.sizingOptions = [.preferredContentSize]`).
 - Filtrar la lista de procesos para mostrar únicamente apps que están emitiendo audio activamente (`kAudioProcessPropertyIsRunningOutput != 0`), manteniendo listeners sobre todos los procesos de audio para reaccionar al instante.
 - Persistir volumen, mute y `outputDeviceUID` por `bundleIdentifier` en `UserDefaults` (`VolumeStore`).
 

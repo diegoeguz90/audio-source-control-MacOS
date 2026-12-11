@@ -16,4 +16,5 @@
 
 ### Corregido
 - **Compatibilidad con `CommandLineTools` sin Xcode completo**: eliminación de `@State` en `AppAudioRow` para evitar el error de `SwiftUIMacros.StateMacro` no encontrado.
+- **Estabilidad visual del popover (`main.swift`, `AudioSourceControlApp.swift`, `MenuBarView.swift`)**: migración de `MenuBarExtra` a punto de entrada AppKit puro (`main.swift` + `AppDelegate` + `NSStatusItem` + `NSPopover` con `NSHostingController.sizingOptions = [.preferredContentSize]`) para evitar desplazamientos verticales, huecos superiores o ventanas vacías al cambiar dinámicamente el número de apps o mostrar/ocultar el banner de error; ajuste del umbral de `ScrollView` a `> 4` apps y limpieza de layout en `MenuBarView`.
 - **Audio en dispositivos Bluetooth (ej. Alexa)**: soporte en `processTapIOProc` para conversión entre buffers interleaved y non-interleaved y downmix a mono, eliminación de `kAudioAggregateDeviceTapAutoStartKey: true` y asignación explícita de `kAudioAggregateDeviceClockDeviceKey` al dispositivo destino.

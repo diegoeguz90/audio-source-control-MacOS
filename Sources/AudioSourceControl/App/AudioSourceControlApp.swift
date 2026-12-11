@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 @MainActor
@@ -52,38 +53,65 @@ final class AppCoordinator: ObservableObject {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
+final class AppDelegate: NSObject, NSApplicationDelegate {
     let coordinator = AppCoordinator()
+    private var statusItem: NSStatusItem?
+    private let popover = NSPopover()
+    private var cancellables = Set<AnyCancellable>()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let rootView = MenuBarView(
+            audioMonitor: coordinator.audioMonitor,
+            tapController: coordinator.tapController,
+            volumeStore: coordinator.volumeStore
+        )
+
+        let hostingController = NSHostingController(rootView: rootView)
+        hostingController.sizingOptions = [.preferredContentSize]
+
+        popover.behavior = .transient
+        popover.animates = true
+        popover.contentViewController = hostingController
+
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if let button = item.button {
+            button.target = self
+            button.action = #selector(togglePopover(_:))
+        }
+        statusItem = item
+
+        updateStatusItemIcon(hasActiveTaps: !coordinator.tapController.activeTappedPIDs.isEmpty)
+
+        coordinator.tapController.$activeTappedPIDs
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] pids in
+                self?.updateStatusItemIcon(hasActiveTaps: !pids.isEmpty)
+            }
+            .store(in: &cancellables)
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         coordinator.shutdown()
     }
-}
 
-@main
-struct AudioSourceControlApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-
-    var body: some Scene {
-        MenuBarExtra {
-            MenuBarView(
-                audioMonitor: appDelegate.coordinator.audioMonitor,
-                tapController: appDelegate.coordinator.tapController,
-                volumeStore: appDelegate.coordinator.volumeStore
-            )
-        } label: {
-            MenuBarLabel(tapController: appDelegate.coordinator.tapController)
+    @objc private func togglePopover(_ sender: AnyObject?) {
+        if popover.isShown {
+            popover.performClose(sender)
+            return
         }
-        .menuBarExtraStyle(.window)
+
+        guard let button = statusItem?.button else { return }
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
     }
-}
 
-private struct MenuBarLabel: View {
-    @ObservedObject var tapController: ProcessTapController
-
-    var body: some View {
-        Image(systemName: tapController.activeTappedPIDs.isEmpty
-              ? "speaker.wave.2.fill"
-              : "slider.horizontal.3")
+    private func updateStatusItemIcon(hasActiveTaps: Bool) {
+        let symbolName = hasActiveTaps ? "slider.horizontal.3" : "speaker.wave.2.fill"
+        let image = NSImage(
+            systemSymbolName: symbolName,
+            accessibilityDescription: "Audio Source Control"
+        )
+        image?.isTemplate = true
+        statusItem?.button?.image = image
     }
 }
