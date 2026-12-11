@@ -1,0 +1,18 @@
+# Logs.md — Registro de Cambios del Proyecto
+
+## [2026-12-11]
+### Añadido
+- **Estructura inicial del proyecto** (`Package.swift`, `CAudioAtomics`, `AudioMonitor`, `ProcessTapController`, `VolumeStore`, `MenuBarView`, `AudioSourceControlApp`).
+- **Control de audio nativo sin drivers** mediante Core Audio Process Taps (`CATapDescription`, `AudioHardwareCreateProcessTap`), Aggregate Devices privados y `AudioDeviceCreateIOProcID` lock-free con C11 `<stdatomic.h>`.
+- **Ícono nativo de la aplicación** (`Resources/AppIcon.icns`) generado e integrado en `Resources/Info.plist` y `scripts/build_app.sh`.
+- **Target `install` en `Makefile`** para empaquetar, firmar ad-hoc e instalar en `/Applications/AudioSourceControl.app`.
+- **Enrutamiento de salida por aplicación**: descubrimiento de dispositivos con canales de salida (`kAudioHardwarePropertyDevices` + `kAudioDevicePropertyStreamConfiguration`), selector `Salida:` por app en `MenuBarView` y persistencia de `outputDeviceUID` en `VolumeStore`.
+- **Documentación del repositorio**: `Agents.md`, `Logs.md`, `Skills/`, `Artefactos/`, `README.md` y `.gitignore`.
+
+### Mejorado
+- **Interfaz adaptativa (`MenuBarView.swift`)**: ancho ampliado a `400 pt`, altura adaptativa con `.fixedSize(horizontal: false, vertical: true)` para `<= 6` apps y `ScrollView` de `440 pt` para `> 6`, controles `.controlSize(.regular)` y botones de `28×28 pt`.
+- **Filtro de apps activas (`AudioMonitor.swift`)**: la lista muestra únicamente aplicaciones con `kAudioProcessPropertyIsRunningOutput != 0`, manteniendo listeners en todos los procesos de audio para detectar inicios y paradas al instante.
+
+### Corregido
+- **Compatibilidad con `CommandLineTools` sin Xcode completo**: eliminación de `@State` en `AppAudioRow` para evitar el error de `SwiftUIMacros.StateMacro` no encontrado.
+- **Audio en dispositivos Bluetooth (ej. Alexa)**: soporte en `processTapIOProc` para conversión entre buffers interleaved y non-interleaved y downmix a mono, eliminación de `kAudioAggregateDeviceTapAutoStartKey: true` y asignación explícita de `kAudioAggregateDeviceClockDeviceKey` al dispositivo destino.

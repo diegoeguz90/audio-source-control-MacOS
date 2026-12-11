@@ -1,0 +1,30 @@
+# Swift / Xcode / SPM
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+Package.resolved
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+*.swp
+*~
+
+# Logs & Crash Reports
+*.log
+*.crash
+*.ips
+
+# Signing & Secrets
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
