@@ -1,5 +1,10 @@
 # Logs.md — Registro de Cambios del Proyecto
 
+## [2026-12-12]
+### Corregido
+- **Orden de actualización de dispositivos en `AudioMonitor.swift` y respaldo en `ProcessTapController.swift`**: al desconectarse un dispositivo de salida (ej. Bluetooth `Echo Pop-6KX`), `refreshDefaultOutputDevice()` ahora se ejecuta antes que `refreshOutputDevices()` y `handleOutputDevicesChanged` valida que el UID destino exista en `availableUIDs` para evitar recrear taps sobre dispositivos desconectados.
+- **Liberación automática de taps al volver al estado por defecto (`ProcessTapController.swift`)**: `applyAudioSettings` destruye el tap activo cuando la app regresa a 100% de volumen, sin silencio y con salida predeterminada.
+
 ## [2026-12-11]
 ### Añadido
 - **Estructura inicial del proyecto** (`Package.swift`, `CAudioAtomics`, `AudioMonitor`, `ProcessTapController`, `VolumeStore`, `MenuBarView`, `AudioSourceControlApp`).

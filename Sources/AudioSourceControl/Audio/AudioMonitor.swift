@@ -163,8 +163,8 @@ final class AudioMonitor: ObservableObject {
         )
         let devicesBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             Task { @MainActor [weak self] in
-                self?.refreshOutputDevices()
                 self?.refreshDefaultOutputDevice()
+                self?.refreshOutputDevices()
             }
         }
         if AudioObjectAddPropertyListenerBlock(systemObject, &devicesAddress, listenerQueue, devicesBlock) == noErr {

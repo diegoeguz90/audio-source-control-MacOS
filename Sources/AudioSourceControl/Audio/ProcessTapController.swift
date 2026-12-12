@@ -199,7 +199,16 @@ final class ProcessTapController: ObservableObject {
             return
         }
 
+        let needsTap = isMuted || abs(volume - 1.0) > 0.005 || !usesDefaultOutput
+
         if let existing = sessions[process.pid] {
+            if !needsTap {
+                destroySession(existing)
+                sessions.removeValue(forKey: process.pid)
+                activeTappedPIDs = Set(sessions.keys)
+                return
+            }
+
             if existing.outputDeviceUID != targetOutputDeviceUID {
                 destroySession(existing)
                 sessions.removeValue(forKey: process.pid)
@@ -228,7 +237,6 @@ final class ProcessTapController: ObservableObject {
         }
 
         // Only create a tap when the user modifies volume away from 100%, mutes, or selects a custom output device
-        let needsTap = isMuted || abs(volume - 1.0) > 0.005 || !usesDefaultOutput
         guard needsTap else { return }
 
         createTap(
@@ -304,9 +312,15 @@ final class ProcessTapController: ObservableObject {
     ) {
         let availableUIDs = Set(audioMonitor.outputDevices.map(\.uid))
         let orphanedSessions = sessions.values.filter { !availableUIDs.contains($0.outputDeviceUID) }
-        guard !orphanedSessions.isEmpty, let fallbackUID = audioMonitor.defaultOutputDevice?.uid else {
-            return
+        guard !orphanedSessions.isEmpty else { return }
+
+        let defaultUID = audioMonitor.defaultOutputDevice?.uid
+        let fallbackUID: String? = if let defaultUID, availableUIDs.contains(defaultUID) {
+            defaultUID
+        } else {
+            audioMonitor.outputDevices.first?.uid
         }
+        guard let fallbackUID else { return }
 
         let processByPID = Dictionary(uniqueKeysWithValues: audioMonitor.apps.map { ($0.pid, $0) })
         for session in orphanedSessions {
@@ -315,7 +329,8 @@ final class ProcessTapController: ObservableObject {
 
             guard let process = processByPID[session.pid] else { continue }
             let pref = volumeStore.preference(for: process.bundleIdentifier)
-            let resolvedUID = audioMonitor.resolveOutputDeviceUID(preferredUID: pref.outputDeviceUID) ?? fallbackUID
+            let candidateUID = audioMonitor.resolveOutputDeviceUID(preferredUID: pref.outputDeviceUID)
+            let resolvedUID = candidateUID.flatMap { availableUIDs.contains($0) ? $0 : nil } ?? fallbackUID
             createTap(
                 for: process,
                 outputDeviceUID: resolvedUID,
