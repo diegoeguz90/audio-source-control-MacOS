@@ -28,6 +28,11 @@ let package = Package(
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI")
             ]
+        ),
+        .testTarget(
+            name: "AudioSourceControlTests",
+            dependencies: ["AudioSourceControl", "CAudioAtomics"],
+            path: "Tests/AudioSourceControlTests"
         )
     ]
 )
