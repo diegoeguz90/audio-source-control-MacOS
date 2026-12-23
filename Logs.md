@@ -1,5 +1,10 @@
 # Logs.md — Registro de Cambios del Proyecto
 
+## [2026-12-22]
+### Mejorado
+- **Ícono fijo de barra de menú (`AudioSourceControlApp.swift`)**: se eliminó el cambio dinámico a `slider.horizontal.3` cuando hay taps activos, manteniendo `speaker.wave.2.fill` de forma fija.
+- **Cierre confiable del popover al hacer clic fuera (`AudioSourceControlApp.swift`)**: se añadió conformidad a `NSPopoverDelegate` y un monitor global de eventos (`NSEvent.addGlobalMonitorForEvents` para `.leftMouseDown` y `.rightMouseDown`) que se registra al abrir el popover y se limpia en `popoverDidClose` / `applicationWillTerminate`.
+
 ## [2026-12-12]
 ### Corregido
 - **Orden de actualización de dispositivos en `AudioMonitor.swift` y respaldo en `ProcessTapController.swift`**: al desconectarse un dispositivo de salida (ej. Bluetooth `Echo Pop-6KX`), `refreshDefaultOutputDevice()` ahora se ejecuta antes que `refreshOutputDevices()` y `handleOutputDevicesChanged` valida que el UID destino exista en `availableUIDs` para evitar recrear taps sobre dispositivos desconectados.

@@ -1,5 +1,4 @@
 import AppKit
-import Combine
 import SwiftUI
 
 @MainActor
@@ -53,11 +52,11 @@ final class AppCoordinator: ObservableObject {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     let coordinator = AppCoordinator()
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
-    private var cancellables = Set<AnyCancellable>()
+    private var outsideClickMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let rootView = MenuBarView(
@@ -71,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         popover.behavior = .transient
         popover.animates = true
+        popover.delegate = self
         popover.contentViewController = hostingController
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -80,17 +80,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         statusItem = item
 
-        updateStatusItemIcon(hasActiveTaps: !coordinator.tapController.activeTappedPIDs.isEmpty)
-
-        coordinator.tapController.$activeTappedPIDs
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] pids in
-                self?.updateStatusItemIcon(hasActiveTaps: !pids.isEmpty)
-            }
-            .store(in: &cancellables)
+        setStatusItemIcon()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        removeOutsideClickMonitor()
         coordinator.shutdown()
     }
 
@@ -103,12 +97,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = statusItem?.button else { return }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+        installOutsideClickMonitor()
     }
 
-    private func updateStatusItemIcon(hasActiveTaps: Bool) {
-        let symbolName = hasActiveTaps ? "slider.horizontal.3" : "speaker.wave.2.fill"
+    func popoverDidClose(_ notification: Notification) {
+        removeOutsideClickMonitor()
+    }
+
+    private func installOutsideClickMonitor() {
+        removeOutsideClickMonitor()
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown]
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.popover.isShown else { return }
+                self.popover.performClose(nil)
+            }
+        }
+    }
+
+    private func removeOutsideClickMonitor() {
+        if let monitor = outsideClickMonitor {
+            NSEvent.removeMonitor(monitor)
+            outsideClickMonitor = nil
+        }
+    }
+
+    private func setStatusItemIcon() {
         let image = NSImage(
-            systemSymbolName: symbolName,
+            systemSymbolName: "speaker.wave.2.fill",
             accessibilityDescription: "Audio Source Control"
         )
         image?.isTemplate = true
